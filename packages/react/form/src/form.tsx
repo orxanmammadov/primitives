@@ -728,6 +728,7 @@ function isFormControl(element: any): element is { validity: ValidityState } {
 function isInvalid(control: HTMLElement) {
   return (
     isFormControl(control) &&
+    !control.matches(':disabled') &&
     (control.validity.valid === false || control.getAttribute('aria-invalid') === 'true')
   );
 }

@@ -16,6 +16,44 @@ describe('Form', () => {
     vi.spyOn(console, 'error').mockRestore();
   });
 
+  it('focuses the first invalid control outside a disabled fieldset on submit', () => {
+    render(
+      <Form.Root>
+        <fieldset disabled>
+          <Form.Field name="previous" serverInvalid>
+            <Form.Control />
+          </Form.Field>
+        </fieldset>
+        <Form.Field name="email">
+          <Form.Label>Email</Form.Label>
+          <Form.Control required />
+        </Form.Field>
+        <Form.Submit>Submit</Form.Submit>
+      </Form.Root>,
+    );
+
+    const submit = screen.getByRole('button');
+    submit.focus();
+    fireEvent.click(submit);
+    expect(screen.getByLabelText('Email')).toHaveFocus();
+  });
+
+  it('focuses the first enabled field with a server error', () => {
+    render(
+      <Form.Root>
+        <Form.Field name="previous" serverInvalid>
+          <Form.Control disabled />
+        </Form.Field>
+        <Form.Field name="email" serverInvalid>
+          <Form.Label>Email</Form.Label>
+          <Form.Control />
+        </Form.Field>
+      </Form.Root>,
+    );
+
+    expect(screen.getByLabelText('Email')).toHaveFocus();
+  });
+
   describe('given components used within `Form.Field`', () => {
     it('should have no accessibility violations', async () => {
       const { container } = render(
