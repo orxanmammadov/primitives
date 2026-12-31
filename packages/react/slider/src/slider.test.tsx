@@ -17,6 +17,41 @@ function getThumbValues() {
 describe('Slider', () => {
   afterEach(cleanup);
 
+  it('keeps End from moving backwards after ArrowRight reaches an off-grid maximum', async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(
+      <Slider.Root defaultValue={[9]} max={10} step={3} onValueCommit={onValueCommit}>
+        <Slider.Thumb />
+      </Slider.Root>,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(getThumbValue()).toBe(10);
+    await user.keyboard('{End}');
+    expect(getThumbValue()).toBe(10);
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith([10]);
+
+    await user.keyboard('{ArrowLeft}');
+    expect(getThumbValue()).toBe(9);
+  });
+
+  it('reaches an off-grid maximum at the end of the track', () => {
+    render(
+      <Slider.Root data-testid="slider" defaultValue={[0]} max={10} step={3}>
+        <Slider.Thumb />
+      </Slider.Root>,
+    );
+    const slider = screen.getByTestId('slider');
+    shimBoundingClientRect(slider, { width: 100, height: 10, right: 100, bottom: 10 });
+    shimPointerCapture(slider);
+
+    fireEvent.pointerDown(slider, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 100 });
+    expect(getThumbValue()).toBe(10);
+  });
+
   it('steps by a normal step value on arrow key press', async () => {
     const user = userEvent.setup();
 

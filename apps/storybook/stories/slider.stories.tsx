@@ -333,6 +333,21 @@ export const OffGridValue = () => {
   );
 };
 
+export const OffGridMaximum = () => {
+  const [value, setValue] = React.useState([9]);
+  return (
+    <>
+      <Slider.Root className={styles.root} value={value} onValueChange={setValue} max={10} step={3}>
+        <Slider.Track className={styles.track}>
+          <Slider.Range className={styles.range} />
+        </Slider.Track>
+        <Slider.Thumb className={styles.thumb} />
+      </Slider.Root>
+      <div>{value}</div>
+    </>
+  );
+};
+
 export const SmallSteps = () => {
   const [value, setValue] = React.useState([0.1005]);
   return (

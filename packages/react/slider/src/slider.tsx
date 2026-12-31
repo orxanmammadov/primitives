@@ -255,7 +255,8 @@ const Slider = /* @__PURE__ */ React.forwardRef<HTMLSpanElement, SliderProps>(
     function updateValues(value: number, atIndex: number, { commit } = { commit: false }) {
       const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step));
       const snapToStep = roundValue(Math.round((value - min) / step) * step + min, decimalCount);
-      const nextValue = clamp(snapToStep, [min, max]);
+      // End and the track endpoint should reach the same maximum as stepping past the last tick.
+      const nextValue = value >= max ? max : clamp(snapToStep, [min, max]);
       const minStepsDistance = multiplyValues(minStepsBetweenThumbs, step);
 
       function getNextValues(prevValues: number[]) {
